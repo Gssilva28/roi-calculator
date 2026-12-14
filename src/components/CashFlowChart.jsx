@@ -1,7 +1,10 @@
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatMoney } from '../utils/calculations'
+import { chartColors } from '../utils/theme'
 
-function CashFlowChart({ data, lines, disabled }) {
+function CashFlowChart({ data, lines, theme = 'dark', disabled }) {
+  const colors = chartColors[theme]
+
   if (disabled) {
     return (
       <section className="card disabled">
@@ -18,22 +21,22 @@ function CashFlowChart({ data, lines, disabled }) {
       <div className="chart">
         <ResponsiveContainer width="100%" height={320}>
           <LineChart data={data} margin={{ top: 10, right: 20, bottom: 20, left: 10 }}>
-            <CartesianGrid stroke="#2e2e50" strokeDasharray="3 3" />
+            <CartesianGrid stroke={colors.grid} strokeDasharray="3 3" />
             <XAxis
               dataKey="month"
-              stroke="#9ba3c0"
-              tick={{ fill: '#9ba3c0' }}
-              label={{ value: 'Mês', position: 'insideBottom', offset: -10, fill: '#9ba3c0' }}
+              stroke={colors.axis}
+              tick={{ fill: colors.axis }}
+              label={{ value: 'Mês', position: 'insideBottom', offset: -10, fill: colors.axis }}
             />
-            <YAxis tickFormatter={formatMoney} width={100} stroke="#9ba3c0" tick={{ fill: '#9ba3c0' }} />
+            <YAxis tickFormatter={formatMoney} width={100} stroke={colors.axis} tick={{ fill: colors.axis }} />
             <Tooltip
               formatter={(value, name) => [formatMoney(value), name]}
               labelFormatter={(m) => `Mês ${m}`}
-              contentStyle={{ background: '#0d0d1a', border: '1px solid #2e2e50', borderRadius: 2 }}
-              labelStyle={{ color: '#f4f6fb' }}
+              contentStyle={{ background: colors.tooltipBg, border: `1px solid ${colors.grid}`, borderRadius: 2 }}
+              labelStyle={{ color: colors.tooltipText }}
             />
             {lines.length > 1 && <Legend verticalAlign="top" height={32} />}
-            <ReferenceLine y={0} stroke="#9ba3c0" strokeDasharray="6 4" />
+            <ReferenceLine y={0} stroke={colors.axis} strokeDasharray="6 4" />
             {lines.map((line) => (
               <Line
                 key={line.key}

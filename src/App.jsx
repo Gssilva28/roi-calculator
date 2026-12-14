@@ -4,12 +4,17 @@ import InputForm from './components/InputForm'
 import Results from './components/Results'
 import CashFlowChart from './components/CashFlowChart'
 import MonthlyTable from './components/MonthlyTable'
+import EmbedDialog from './components/EmbedDialog'
 import Scenarios from './components/Scenarios'
 import { calculateRoi, formatPercent } from './utils/calculations'
+import { downloadPdf } from './utils/pdf'
 import { downloadReport } from './utils/report'
+import { applyTheme, getInitialTheme, saveTheme } from './utils/theme'
 import { validate } from './utils/validation'
 
 const STORAGE_KEY = 'roi-calculator-scenarios'
+const params = new URLSearchParams(window.location.search)
+const EMBED = params.get('embed') === '1'
 const COLOR_A = '#39f'
 const COLOR_B = '#f59e0b'
 
@@ -45,6 +50,15 @@ function App() {
   })
   const [comparing, setComparing] = useState(false)
   const [scenarios, setScenarios] = useState(loadScenarios)
+  const [theme, setTheme] = useState(() => {
+    const fromUrl = params.get('theme')
+    return EMBED && (fromUrl === 'dark' || fromUrl === 'light') ? fromUrl : getInitialTheme()
+  })
+  const [showEmbed, setShowEmbed] = useState(false)
+
+  useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(scenarios))
@@ -73,6 +87,23 @@ function App() {
       ]
     : [{ key: 'a', name: 'Fluxo de caixa', color: COLOR_A }]
 
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    if (!EMBED) saveTheme(next)
+  }
+
+  function exportSinglePdf() {
+    downloadPdf([{ name: 'Projeto', color: COLOR_A, values: numbersA, result: resultA }])
+  }
+
+  function exportComparePdf() {
+    downloadPdf([
+      { name: 'Cenário A', color: COLOR_A, values: numbersA, result: resultA },
+      { name: 'Cenário B', color: COLOR_B, values: numbersB, result: resultB },
+    ])
+  }
+
   function saveScenario(name) {
     setScenarios([...scenarios, { id: Date.now(), name, values: numbersA }])
   }
@@ -92,13 +123,23 @@ function App() {
   }
 
   return (
-    <div className="app">
+    <div className={EMBED ? 'app embed' : 'app'}>
       <header>
         <h1>Calculadora de ROI</h1>
         <p>Veja como o seu projeto se paga ao longo do tempo.</p>
-        <button type="button" className="compare-button" onClick={() => setComparing(!comparing)}>
-          {comparing ? 'Voltar a um cenário' : 'Adicionar cenário'}
-        </button>
+        <div className="header-actions">
+          <button type="button" onClick={() => setComparing(!comparing)}>
+            {comparing ? 'Voltar a um cenário' : 'Adicionar cenário'}
+          </button>
+          <button type="button" className="toggle-button" onClick={toggleTheme}>
+            {theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+          </button>
+          {!EMBED && (
+            <button type="button" className="toggle-button" onClick={() => setShowEmbed(true)}>
+              Embed
+            </button>
+          )}
+        </div>
       </header>
 
       {comparing ? (
@@ -116,7 +157,7 @@ function App() {
               <strong>{winner.name}</strong> tem o maior ROI, com {formatPercent(winner.difference)} a mais.
             </p>
           )}
-          <CashFlowChart data={chartData} lines={chartLines} disabled={!validA || !validB} />
+          <CashFlowChart data={chartData} lines={chartLines} theme={theme} disabled={!validA || !validB} />
           <div className="compare-row">
             <MonthlyTable result={resultA} title="Distribuição mensal — Cenário A" color={COLOR_A} disabled={!validA} />
             <MonthlyTable result={resultB} title="Distribuição mensal — Cenário B" color={COLOR_B} disabled={!validB} />
@@ -130,6 +171,9 @@ function App() {
               onClick={() => downloadReport(numbersB, resultB, 'Cenário B')}>
               Baixar cenário B
             </button>
+            <button type="button" disabled={!validA || !validB} onClick={exportComparePdf}>
+              Exportar PDF
+            </button>
           </div>
         </main>
       ) : (
@@ -137,17 +181,23 @@ function App() {
           <InputForm values={valuesA} onChange={setValuesA} />
           <div className="right-column">
             <Results result={resultA} period={numbersA.period} disabled={!validA} />
-            <CashFlowChart data={chartData} lines={chartLines} disabled={!validA} />
+            <CashFlowChart data={chartData} lines={chartLines} theme={theme} disabled={!validA} />
             <MonthlyTable result={resultA} disabled={!validA} />
-            <button type="button" className="download-button" disabled={!validA}
-              onClick={() => downloadReport(numbersA, resultA)}>
-              Baixar resultados (planilha)
-            </button>
+            <div className="download-row">
+              <button type="button" className="download-button" disabled={!validA}
+                onClick={() => downloadReport(numbersA, resultA)}>
+                Baixar resultados (planilha)
+              </button>
+              <button type="button" disabled={!validA} onClick={exportSinglePdf}>
+                Exportar PDF
+              </button>
+            </div>
           </div>
         </main>
       )}
 
-      <Scenarios scenarios={scenarios} onSave={saveScenario} onRemove={removeScenario} canSave={validA} />
+      {!EMBED && <Scenarios scenarios={scenarios} onSave={saveScenario} onRemove={removeScenario} canSave={validA} />}
+      {showEmbed && <EmbedDialog theme={theme} onClose={() => setShowEmbed(false)} />}
     </div>
   )
 }

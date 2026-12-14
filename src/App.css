@@ -1,14 +1,41 @@
 :root {
+  color-scheme: dark;
   --accent: #39f;
+  --accent-text: #39f;
   --accent-hover: #5cadff;
+  --on-accent: #fff;
   --bg: #0d0d1a;
   --surface: #1a1a2e;
   --surface-2: #232340;
   --border: #2e2e50;
   --text: #f4f6fb;
   --muted: #9ba3c0;
+  --placeholder: #6b7396;
   --good: #3ddc97;
   --bad: #ff6b7a;
+  --warning: #f59e0b;
+  --stripe: rgba(255, 255, 255, 0.03);
+  --breakeven-bg: rgba(61, 220, 151, 0.18);
+  --breakeven-dot: rgba(61, 220, 151, 0.6);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --accent-text: #1a63c7;
+  --accent-hover: #1f7aea;
+  --bg: #f1f4fa;
+  --surface: #fff;
+  --surface-2: #eaeef7;
+  --border: #d5dbea;
+  --text: #14152b;
+  --muted: #566080;
+  --placeholder: #8a93ad;
+  --good: #0b7f4e;
+  --bad: #c9283b;
+  --warning: #a85a06;
+  --stripe: rgba(20, 21, 43, 0.04);
+  --breakeven-bg: rgba(11, 127, 78, 0.14);
+  --breakeven-dot: rgba(11, 127, 78, 0.5);
 }
 
 * {
@@ -112,7 +139,10 @@ header p {
   gap: 0.75rem;
 }
 
-.compare-button {
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1.5rem;
 }
 
@@ -122,7 +152,7 @@ header p {
   text-transform: uppercase;
   letter-spacing: 0.14em;
   margin-bottom: 1.5rem;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 label {
@@ -147,7 +177,7 @@ select {
 }
 
 input::placeholder {
-  color: #6b7396;
+  color: var(--placeholder);
 }
 
 input:focus,
@@ -216,7 +246,7 @@ button {
   text-transform: uppercase;
   letter-spacing: 0.12em;
   cursor: pointer;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   border: 1px solid var(--accent);
   border-radius: 2px;
@@ -231,18 +261,18 @@ button:hover {
 .download-button {
   align-self: flex-end;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .download-button:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .link-button {
   background: none;
   border: none;
-  color: var(--accent);
+  color: var(--accent-text);
   padding: 0.2rem 0.4rem;
   font-size: 0.75rem;
 }
@@ -340,7 +370,7 @@ input.invalid {
 }
 
 .field-warning {
-  color: #f59e0b;
+  color: var(--warning);
 }
 
 .card.disabled {
@@ -376,13 +406,13 @@ button:disabled:hover {
 
 .toggle-button {
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   padding: 0.55rem 1rem;
 }
 
 .toggle-button:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .monthly-scroll {
@@ -403,12 +433,12 @@ button:disabled:hover {
 }
 
 .monthly-table tbody tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--stripe);
 }
 
 .monthly-table tbody tr.breakeven,
 .monthly-table tbody tr.breakeven:hover {
-  background: rgba(61, 220, 151, 0.18);
+  background: var(--breakeven-bg);
   font-weight: 700;
 }
 
@@ -427,6 +457,78 @@ button:disabled:hover {
   width: 0.7rem;
   height: 0.7rem;
   margin-right: 0.4rem;
-  background: rgba(61, 220, 151, 0.6);
+  background: var(--breakeven-dot);
   vertical-align: middle;
+}
+
+.app.embed {
+  padding-top: 1rem;
+}
+
+.app.embed header {
+  padding: 0 0 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.app.embed header h1,
+.app.embed header p {
+  display: none;
+}
+
+.app.embed .header-actions {
+  margin-top: 0;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.modal {
+  width: 100%;
+  max-width: 640px;
+}
+
+.modal-text,
+.modal-note {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.modal-note {
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+}
+
+.modal textarea {
+  width: 100%;
+  padding: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  resize: none;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.modal-message {
+  font-size: 0.85rem;
+  color: var(--good);
 }
