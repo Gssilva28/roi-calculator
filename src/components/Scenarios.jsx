@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { calculateRoi, formatMoney, formatPayback, formatPercent } from '../utils/calculations'
 
-function Scenarios({ scenarios, onSave, onRemove }) {
+function Scenarios({ scenarios, onSave, onRemove, canSave }) {
   const [name, setName] = useState('')
 
   function handleSubmit(event) {
     event.preventDefault()
+    if (!canSave) return
     onSave(name.trim() || `Projeto ${scenarios.length + 1}`)
     setName('')
   }
@@ -21,7 +22,9 @@ function Scenarios({ scenarios, onSave, onRemove }) {
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <button type="submit">Guardar este projeto</button>
+        <button type="submit" disabled={!canSave} title={canSave ? undefined : 'Corrija os campos do formulário primeiro'}>
+          Guardar este projeto
+        </button>
       </form>
 
       {scenarios.length === 0 ? (

@@ -6,7 +6,7 @@ export function calculateRoi({ investment, revenue, costs, period }) {
 
   const cashFlow = []
   for (let month = 1; month <= period; month++) {
-    cashFlow.push({ month, cumulative: monthlyProfit * month - investment })
+    cashFlow.push({ month, revenue, costs, profit: monthlyProfit, cumulative: monthlyProfit * month - investment })
   }
 
   return { monthlyProfit, totalNetProfit, roi, paybackMonths, cashFlow }

@@ -1,7 +1,16 @@
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatMoney } from '../utils/calculations'
 
-function CashFlowChart({ data }) {
+function CashFlowChart({ data, lines, disabled }) {
+  if (disabled) {
+    return (
+      <section className="card disabled">
+        <h2>Fluxo de caixa acumulado</h2>
+        <p className="disabled-message">Corrija os campos destacados em vermelho para ver o gráfico.</p>
+      </section>
+    )
+  }
+
   return (
     <section className="card">
       <h2>Fluxo de caixa acumulado</h2>
@@ -18,14 +27,24 @@ function CashFlowChart({ data }) {
             />
             <YAxis tickFormatter={formatMoney} width={100} stroke="#9ba3c0" tick={{ fill: '#9ba3c0' }} />
             <Tooltip
-              formatter={(value) => [formatMoney(value), 'Fluxo de caixa']}
+              formatter={(value, name) => [formatMoney(value), name]}
               labelFormatter={(m) => `Mês ${m}`}
               contentStyle={{ background: '#0d0d1a', border: '1px solid #2e2e50', borderRadius: 2 }}
               labelStyle={{ color: '#f4f6fb' }}
-              itemStyle={{ color: '#39f' }}
             />
+            {lines.length > 1 && <Legend verticalAlign="top" height={32} />}
             <ReferenceLine y={0} stroke="#9ba3c0" strokeDasharray="6 4" />
-            <Line type="monotone" dataKey="cumulative" stroke="#39f" strokeWidth={3} dot={false} />
+            {lines.map((line) => (
+              <Line
+                key={line.key}
+                type="monotone"
+                dataKey={line.key}
+                name={line.name}
+                stroke={line.color}
+                strokeWidth={3}
+                dot={false}
+              />
+            ))}
           </LineChart>
         </ResponsiveContainer>
       </div>

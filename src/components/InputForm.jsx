@@ -1,27 +1,39 @@
-function InputForm({ values, onChange }) {
+import { getWarnings, validate } from '../utils/validation'
+
+function InputForm({ values, onChange, title = 'Dados do projeto', color }) {
+  const errors = validate(values)
+  const warnings = getWarnings(values, errors)
+
   function handleChange(event) {
     const { name, value } = event.target
     onChange({ ...values, [name]: value === '' ? '' : Number(value) })
   }
 
+  function renderField(name, label) {
+    return (
+      <label>
+        {label}
+        <input
+          type="number"
+          name={name}
+          value={values[name]}
+          onChange={handleChange}
+          className={errors[name] ? 'invalid' : ''}
+          aria-invalid={errors[name] ? 'true' : 'false'}
+        />
+        {errors[name] && <span className="field-error">{errors[name]}</span>}
+        {!errors[name] && warnings[name] && <span className="field-warning">{warnings[name]}</span>}
+      </label>
+    )
+  }
+
   return (
-    <section className="card">
-      <h2>Dados do projeto</h2>
+    <section className="card" style={color ? { borderTop: `3px solid ${color}` } : undefined}>
+      <h2>{title}</h2>
 
-      <label>
-        Investimento inicial (R$)
-        <input type="number" name="investment" min="0" value={values.investment} onChange={handleChange} />
-      </label>
-
-      <label>
-        Receita mensal esperada (R$)
-        <input type="number" name="revenue" min="0" value={values.revenue} onChange={handleChange} />
-      </label>
-
-      <label>
-        Custos mensais de operação (R$)
-        <input type="number" name="costs" min="0" value={values.costs} onChange={handleChange} />
-      </label>
+      {renderField('investment', 'Investimento inicial (R$)')}
+      {renderField('revenue', 'Receita mensal esperada (R$)')}
+      {renderField('costs', 'Custos mensais de operação (R$)')}
 
       <label>
         Período de cálculo (meses)

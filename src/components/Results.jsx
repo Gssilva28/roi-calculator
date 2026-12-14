@@ -1,11 +1,20 @@
 import { formatMoney, formatPayback, formatPercent } from '../utils/calculations'
 
-function Results({ result, period }) {
+function Results({ result, period, title = 'Resultados', color, disabled }) {
   const { roi, paybackMonths, totalNetProfit } = result
 
+  if (disabled) {
+    return (
+      <section className="card disabled" style={color ? { borderTop: `3px solid ${color}` } : undefined}>
+        <h2>{title}</h2>
+        <p className="disabled-message">Corrija os campos destacados em vermelho para ver os resultados.</p>
+      </section>
+    )
+  }
+
   return (
-    <section className="card">
-      <h2>Resultados</h2>
+    <section className="card" style={color ? { borderTop: `3px solid ${color}` } : undefined}>
+      <h2>{title}</h2>
       <div className="metrics">
         <div className="metric">
           <span className="metric-label">ROI</span>

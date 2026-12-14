@@ -4,9 +4,9 @@ function number(value) {
   return String(Math.round(value * 100) / 100).replace('.', ',')
 }
 
-export function downloadReport(values, result) {
+export function downloadReport(values, result, label = '') {
   const rows = [
-    ['Calculadora de ROI'],
+    ['Calculadora de ROI' + (label ? ` - ${label}` : '')],
     [],
     ['Investimento inicial (R$)', number(values.investment)],
     ['Receita mensal (R$)', number(values.revenue)],
@@ -26,7 +26,7 @@ export function downloadReport(values, result) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = 'calculadora-roi.csv'
+  link.download = label ? `calculadora-roi-${label.toLowerCase().replace(/\s+/g, '-')}.csv` : 'calculadora-roi.csv'
   link.click()
   URL.revokeObjectURL(url)
 }

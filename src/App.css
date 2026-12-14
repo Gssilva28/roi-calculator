@@ -77,7 +77,42 @@ header p {
   padding: 1.75rem;
 }
 
-.layout + .card {
+.layout + .card,
+.compare + .card {
+  margin-top: 1.5rem;
+}
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.compare-row .metrics {
+  grid-template-columns: 1fr;
+}
+
+.winner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  padding: 1rem 1.25rem;
+}
+
+.download-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.compare-button {
   margin-top: 1.5rem;
 }
 
@@ -264,7 +299,8 @@ tbody tr:hover {
 }
 
 @media (max-width: 800px) {
-  .layout {
+  .layout,
+  .compare-row {
     grid-template-columns: 1fr;
   }
 
@@ -279,4 +315,118 @@ tbody tr:hover {
   .download-button {
     align-self: stretch;
   }
+
+  .download-row {
+    flex-direction: column;
+  }
+}
+
+input.invalid {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 1px var(--bad);
+}
+
+.field-error,
+.field-warning {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.field-error {
+  color: var(--bad);
+}
+
+.field-warning {
+  color: #f59e0b;
+}
+
+.card.disabled {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.disabled-message {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+button:disabled,
+button:disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.4;
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.card-header h2 {
+  margin: 0;
+}
+
+.toggle-button {
+  background: transparent;
+  color: var(--accent);
+  padding: 0.55rem 1rem;
+}
+
+.toggle-button:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.monthly-scroll {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--border);
+}
+
+.monthly-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+}
+
+.monthly-table td:not(:first-child),
+.monthly-table th:not(:first-child) {
+  text-align: right;
+}
+
+.monthly-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.monthly-table tbody tr.breakeven,
+.monthly-table tbody tr.breakeven:hover {
+  background: rgba(61, 220, 151, 0.18);
+  font-weight: 700;
+}
+
+.monthly-table tbody tr.breakeven td:first-child {
+  box-shadow: inset 3px 0 0 var(--good);
+}
+
+.table-legend {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+  background: rgba(61, 220, 151, 0.6);
+  vertical-align: middle;
 }
