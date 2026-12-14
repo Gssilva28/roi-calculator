@@ -1,18 +1,18 @@
 import { formatMoney } from './calculations'
 
-const MIN_INVESTMENT = 1000
+export const MIN_INVESTMENT_BRL = 1000
 
 function isNumber(value) {
   return value !== '' && Number.isFinite(Number(value))
 }
 
-export function validate(values) {
+export function validate(values, symbol = 'R$', minInvestment = MIN_INVESTMENT_BRL) {
   const errors = {}
 
   if (!isNumber(values.investment)) {
     errors.investment = 'Digite um número.'
-  } else if (Number(values.investment) < MIN_INVESTMENT) {
-    errors.investment = `O investimento deve ser de pelo menos ${formatMoney(MIN_INVESTMENT)}.`
+  } else if (Number(values.investment) < minInvestment) {
+    errors.investment = `O investimento deve ser de pelo menos ${formatMoney(minInvestment, symbol)}.`
   }
 
   if (!isNumber(values.revenue)) {

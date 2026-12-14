@@ -12,9 +12,20 @@ export function calculateRoi({ investment, revenue, costs, period }) {
   return { monthlyProfit, totalNetProfit, roi, paybackMonths, cashFlow }
 }
 
-export function formatMoney(value) {
+export const CURRENCIES = [
+  { code: 'BRL', symbol: 'R$', name: 'Real' },
+  { code: 'USD', symbol: '$', name: 'Dólar' },
+  { code: 'EUR', symbol: '€', name: 'Euro' },
+  { code: 'GBP', symbol: '£', name: 'Libra' },
+]
+
+export function getSymbol(code) {
+  return (CURRENCIES.find((currency) => currency.code === code) || CURRENCIES[0]).symbol
+}
+
+export function formatMoney(value, symbol = 'R$') {
   const sign = value < 0 ? '-' : ''
-  return sign + 'R$ ' + Math.abs(Math.round(value)).toLocaleString('pt-BR')
+  return `${sign}${symbol} ${Math.abs(Math.round(value)).toLocaleString('pt-BR')}`
 }
 
 export function formatPercent(value) {

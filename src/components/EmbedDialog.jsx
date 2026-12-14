@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 
-function EmbedDialog({ theme, onClose }) {
+function EmbedDialog({ theme, currency, onClose }) {
   const textareaRef = useRef(null)
   const [message, setMessage] = useState('')
 
-  const url = `${window.location.origin}${window.location.pathname}?embed=1&theme=${theme}`
+  const url = `${window.location.origin}${window.location.pathname}?embed=1&theme=${theme}&currency=${currency}`
   const code = `<iframe src="${url}" width="100%" height="900" style="border:0" title="Calculadora de ROI"></iframe>`
 
   async function copy() {

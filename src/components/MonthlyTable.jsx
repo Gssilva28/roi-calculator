@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { formatMoney } from '../utils/calculations'
 
-function MonthlyTable({ result, title = 'Distribuição mensal', color, disabled }) {
+function MonthlyTable({ result, title = 'Distribuição mensal', color, disabled, symbol }) {
   const [visible, setVisible] = useState(true)
   const style = color ? { borderTop: `3px solid ${color}` } : undefined
 
@@ -40,10 +40,10 @@ function MonthlyTable({ result, title = 'Distribuição mensal', color, disabled
                 {result.cashFlow.map((row) => (
                   <tr key={row.month} className={row.month === result.paybackMonths ? 'breakeven' : ''}>
                     <td>{row.month}</td>
-                    <td>{formatMoney(row.revenue)}</td>
-                    <td>{formatMoney(row.costs)}</td>
-                    <td className={row.profit >= 0 ? 'positive' : 'negative'}>{formatMoney(row.profit)}</td>
-                    <td className={row.cumulative >= 0 ? 'positive' : 'negative'}>{formatMoney(row.cumulative)}</td>
+                    <td>{formatMoney(row.revenue, symbol)}</td>
+                    <td>{formatMoney(row.costs, symbol)}</td>
+                    <td className={row.profit >= 0 ? 'positive' : 'negative'}>{formatMoney(row.profit, symbol)}</td>
+                    <td className={row.cumulative >= 0 ? 'positive' : 'negative'}>{formatMoney(row.cumulative, symbol)}</td>
                   </tr>
                 ))}
               </tbody>

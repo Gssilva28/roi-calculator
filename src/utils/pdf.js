@@ -27,7 +27,7 @@ function todayParts() {
   return { text: `${day}/${month}/${now.getFullYear()}`, file: `${now.getFullYear()}-${month}-${day}` }
 }
 
-function drawScenarioBlock(doc, scenario, x, y, width) {
+function drawScenarioBlock(doc, scenario, x, y, width, symbol) {
   const { name, color, values, result } = scenario
   const rgb = hexToRgb(color)
 
@@ -39,14 +39,14 @@ function drawScenarioBlock(doc, scenario, x, y, width) {
   doc.text(name, x, y + 3)
 
   const lines = [
-    ['Investimento inicial', formatMoney(values.investment)],
-    ['Receita mensal', formatMoney(values.revenue)],
-    ['Custos mensais', formatMoney(values.costs)],
+    ['Investimento inicial', formatMoney(values.investment, symbol)],
+    ['Receita mensal', formatMoney(values.revenue, symbol)],
+    ['Custos mensais', formatMoney(values.costs, symbol)],
     ['Período', `${values.period} meses`],
     null,
     ['ROI', formatPercent(result.roi)],
     ['Retorno do investimento', formatPayback(result.paybackMonths)],
-    ['Lucro líquido total', formatMoney(result.totalNetProfit)],
+    ['Lucro líquido total', formatMoney(result.totalNetProfit, symbol)],
   ]
 
   let lineY = y + 11
@@ -67,7 +67,7 @@ function drawScenarioBlock(doc, scenario, x, y, width) {
   return lineY
 }
 
-function drawChart(doc, scenarios, top, height) {
+function drawChart(doc, scenarios, top, height, symbol) {
   const left = MARGIN + 24
   const right = PAGE_WIDTH - MARGIN - 4
   const bottom = top + height
@@ -93,7 +93,7 @@ function drawChart(doc, scenarios, top, height) {
     doc.setDrawColor(...GRID)
     doc.line(left, y, right, y)
     doc.setTextColor(...MUTED)
-    doc.text(formatMoney(value), left - 2, y + 1, { align: 'right' })
+    doc.text(formatMoney(value, symbol), left - 2, y + 1, { align: 'right' })
   }
 
   const monthStep = maxMonths > 12 ? 6 : 1
@@ -133,7 +133,7 @@ function drawChart(doc, scenarios, top, height) {
   }
 }
 
-export async function downloadPdf(scenarios) {
+export async function downloadPdf(scenarios, symbol = 'R$') {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const date = todayParts()
@@ -152,7 +152,7 @@ export async function downloadPdf(scenarios) {
   const columnWidth = contentWidth / scenarios.length
   let blocksEnd = 0
   scenarios.forEach((scenario, index) => {
-    blocksEnd = Math.max(blocksEnd, drawScenarioBlock(doc, scenario, MARGIN + index * columnWidth, 46, columnWidth))
+    blocksEnd = Math.max(blocksEnd, drawScenarioBlock(doc, scenario, MARGIN + index * columnWidth, 46, columnWidth, symbol))
   })
 
   doc.setFont('helvetica', 'bold')
@@ -160,7 +160,7 @@ export async function downloadPdf(scenarios) {
   doc.setTextColor(...TEXT)
   const chartTitleY = blocksEnd + 10
   doc.text('Fluxo de caixa acumulado', MARGIN, chartTitleY)
-  drawChart(doc, scenarios, chartTitleY + 16, 90)
+  drawChart(doc, scenarios, chartTitleY + 16, 90, symbol)
 
   doc.save(`relatorio-roi-${date.file}.pdf`)
 }

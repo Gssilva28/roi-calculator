@@ -1,6 +1,6 @@
 import { formatMoney, formatPayback, formatPercent } from '../utils/calculations'
 
-function Results({ result, period, title = 'Resultados', color, disabled }) {
+function Results({ result, period, title = 'Resultados', color, disabled, symbol }) {
   const { roi, paybackMonths, totalNetProfit } = result
 
   if (disabled) {
@@ -28,7 +28,7 @@ function Results({ result, period, title = 'Resultados', color, disabled }) {
         </div>
         <div className="metric">
           <span className="metric-label">Lucro líquido total</span>
-          <span className={`metric-value ${totalNetProfit >= 0 ? 'positive' : 'negative'}`}>{formatMoney(totalNetProfit)}</span>
+          <span className={`metric-value ${totalNetProfit >= 0 ? 'positive' : 'negative'}`}>{formatMoney(totalNetProfit, symbol)}</span>
           <span className="metric-hint">Ganho final em {period} meses, já descontado o investimento</span>
         </div>
       </div>

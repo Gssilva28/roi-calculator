@@ -532,3 +532,40 @@ button:disabled:hover {
   font-size: 0.85rem;
   color: var(--good);
 }
+
+.currency-switch {
+  display: inline-flex;
+}
+
+.currency-switch button {
+  background: transparent;
+  color: var(--accent-text);
+  padding: 0.55rem 0.9rem;
+  letter-spacing: 0;
+  font-size: 0.9rem;
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.currency-switch button:hover {
+  background: var(--surface-2);
+  color: var(--accent-text);
+}
+
+.currency-switch button[aria-pressed='true'],
+.currency-switch button[aria-pressed='true']:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.row-actions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.rate-info {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}

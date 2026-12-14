@@ -1,40 +1,57 @@
 import { useState } from 'react'
 import { calculateRoi, formatMoney, formatPayback, formatPercent } from '../utils/calculations'
+import { convert } from '../utils/rates'
 
-function Scenarios({ scenarios, onSave, onRemove, canSave }) {
+function Scenarios({ scenarios, comparing, canSaveA, canSaveB, symbol, currency, rates, onSave, onLoad, onRemove }) {
   const [name, setName] = useState('')
+
+  function save(target) {
+    onSave(name.trim() || `Cenário ${scenarios.length + 1}`, target)
+    setName('')
+  }
 
   function handleSubmit(event) {
     event.preventDefault()
-    if (!canSave) return
-    onSave(name.trim() || `Projeto ${scenarios.length + 1}`)
-    setName('')
+    if (!comparing && canSaveA) save('A')
   }
 
   return (
     <section className="card">
-      <h2>Comparar projetos</h2>
+      <h2>Cenários guardados</h2>
 
       <form className="save-form" onSubmit={handleSubmit}>
         <input
           type="text"
-          placeholder="Nome do projeto (ex.: Loja nova)"
+          placeholder="Nome do cenário (ex.: Loja nova)"
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <button type="submit" disabled={!canSave} title={canSave ? undefined : 'Corrija os campos do formulário primeiro'}>
-          Guardar este projeto
-        </button>
+        {comparing ? (
+          <>
+            <button type="button" disabled={!canSaveA} onClick={() => save('A')}>
+              Guardar cenário A
+            </button>
+            <button type="button" disabled={!canSaveB} onClick={() => save('B')}>
+              Guardar cenário B
+            </button>
+          </>
+        ) : (
+          <button type="submit" disabled={!canSaveA} title={canSaveA ? undefined : 'Corrija os campos do formulário primeiro'}>
+            Guardar cenário
+          </button>
+        )}
       </form>
 
       {scenarios.length === 0 ? (
-        <p className="empty">Nenhum projeto guardado ainda. Guarde o projeto atual e depois mude os valores para comparar.</p>
+        <p className="empty">
+          Nenhum cenário guardado ainda. Guarde o cenário atual para carregá-lo depois, mesmo se fechar a página.
+        </p>
       ) : (
         <div className="table-wrapper">
           <table>
             <thead>
               <tr>
-                <th>Projeto</th>
+                <th>Cenário</th>
                 <th>Investimento</th>
                 <th>Receita mensal</th>
                 <th>Custos mensais</th>
@@ -48,17 +65,34 @@ function Scenarios({ scenarios, onSave, onRemove, canSave }) {
             <tbody>
               {scenarios.map((scenario) => {
                 const result = calculateRoi(scenario.values)
+                const money = (value) => formatMoney(convert(value, scenario.currency || 'BRL', currency, rates), symbol)
                 return (
                   <tr key={scenario.id}>
                     <td>{scenario.name}</td>
-                    <td>{formatMoney(scenario.values.investment)}</td>
-                    <td>{formatMoney(scenario.values.revenue)}</td>
-                    <td>{formatMoney(scenario.values.costs)}</td>
+                    <td>{money(scenario.values.investment)}</td>
+                    <td>{money(scenario.values.revenue)}</td>
+                    <td>{money(scenario.values.costs)}</td>
                     <td>{scenario.values.period} meses</td>
                     <td className={result.roi >= 0 ? 'positive' : 'negative'}>{formatPercent(result.roi)}</td>
                     <td>{formatPayback(result.paybackMonths)}</td>
-                    <td className={result.totalNetProfit >= 0 ? 'positive' : 'negative'}>{formatMoney(result.totalNetProfit)}</td>
-                    <td>
+                    <td className={result.totalNetProfit >= 0 ? 'positive' : 'negative'}>
+                      {money(result.totalNetProfit)}
+                    </td>
+                    <td className="row-actions">
+                      {comparing ? (
+                        <>
+                          <button type="button" className="link-button" onClick={() => onLoad(scenario, 'A')}>
+                            Carregar no A
+                          </button>
+                          <button type="button" className="link-button" onClick={() => onLoad(scenario, 'B')}>
+                            Carregar no B
+                          </button>
+                        </>
+                      ) : (
+                        <button type="button" className="link-button" onClick={() => onLoad(scenario, 'A')}>
+                          Carregar
+                        </button>
+                      )}
                       <button type="button" className="link-button" onClick={() => onRemove(scenario.id)}>
                         Remover
                       </button>

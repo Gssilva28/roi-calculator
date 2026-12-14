@@ -4,20 +4,20 @@ function number(value) {
   return String(Math.round(value * 100) / 100).replace('.', ',')
 }
 
-export function downloadReport(values, result, label = '') {
+export function downloadReport(values, result, label = '', symbol = 'R$') {
   const rows = [
     ['Calculadora de ROI' + (label ? ` - ${label}` : '')],
     [],
-    ['Investimento inicial (R$)', number(values.investment)],
-    ['Receita mensal (R$)', number(values.revenue)],
-    ['Custos mensais (R$)', number(values.costs)],
+    [`Investimento inicial (${symbol})`, number(values.investment)],
+    [`Receita mensal (${symbol})`, number(values.revenue)],
+    [`Custos mensais (${symbol})`, number(values.costs)],
     ['Período (meses)', values.period],
     [],
     ['ROI (%)', number(result.roi)],
     ['Retorno do investimento', formatPayback(result.paybackMonths)],
-    ['Lucro líquido total (R$)', number(result.totalNetProfit)],
+    [`Lucro líquido total (${symbol})`, number(result.totalNetProfit)],
     [],
-    ['Mês', 'Fluxo de caixa acumulado (R$)'],
+    ['Mês', `Fluxo de caixa acumulado (${symbol})`],
     ...result.cashFlow.map((row) => [row.month, number(row.cumulative)]),
   ]
 
